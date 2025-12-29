@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wishes Orbit | 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Quicksand:wght@300;500&display=swap');
+
+  body, html {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #010205; color: white;
+    font-family: 'Quicksand', sans-serif;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+    touch-action: none;
+  }
+
+  /* خلفية الفضاء والشهب */
+  #space-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: -1; background: radial-gradient(circle at center, #050a15 0%, #010205 100%);
+  }
+
+  .shooting-star {
+    position: absolute; width: 2px; height: 2px;
+    background: white; border-radius: 50%;
+    box-shadow: 0 0 10px white, 0 0 20px white;
+    animation: shoot 4s linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes shoot {
+    0% { transform: translate(0, 0) rotate(-45deg) scale(0); opacity: 0; }
+    5% { opacity: 1; scale(1); }
+    30% { transform: translate(-400px, 400px) rotate(-45deg) scale(0); opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    color: #ffd700; font-size: 20px; letter-spacing: 5px;
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+    position: absolute; top: 30px;
+  }
+
+  #maze-container {
+    position: relative;
+    width: 320px; height: 320px;
+    background: rgba(10, 10, 15, 0.3);
+    border: 1px solid rgba(128, 0, 32, 0.2);
+    border-radius: 20px;
+    backdrop-filter: blur(5px);
+  }
+
+  .wall {
+    position: absolute;
+    background: linear-gradient(45deg, #800020, #4a0012);
+    border-radius: 6px;
+    box-shadow: 0 0 15px #800020;
+    animation: wallGlow 2s infinite alternate ease-in-out;
+  }
+
+  @keyframes wallGlow {
+    from { opacity: 0.5; box-shadow: 0 0 5px #800020; }
+    to { opacity: 1; box-shadow: 0 0 20px #ff0040; }
+  }
+
+  #star {
+    position: absolute;
+    width: 26px; height: 26px;
+    background: #ffd700;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    filter: drop-shadow(0 0 15px gold);
+    z-index: 10;
+    transition: all 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+
+  #moon-portal {
+    position: absolute;
+    width: 30px; height: 30px;
+    background: #e2e8f0;
+    border-radius: 50%;
+    box-shadow: inset -6px -2px 0 0 #0a0a0a, 0 0 20px #fff;
+    z-index: 5;
+  }
+
+  /* أثر الشهاب وراء النجمة */
+  .star-trail {
+    position: absolute; width: 10px; height: 10px;
+    background: rgba(255, 215, 0, 0.6); border-radius: 50%;
+    pointer-events: none; animation: fadeTrail 0.8s forwards;
+    z-index: 9;
+  }
+
+  @keyframes fadeTrail { to { transform: scale(0); opacity: 0; } }
+
+  #controls {
+    position: absolute; bottom: 40px;
+    display: grid; grid-template-columns: repeat(3, 75px); gap: 15px;
+  }
+
+  .btn {
+    width: 75px; height: 60px;
+    background: rgba(15, 15, 20, 0.8);
+    border: 1px solid #800020; border-radius: 18px;
+    color: #ffd700; font-size: 24px;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:active { background: #800020; transform: scale(0.9); }
+
+  #final-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #010205; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    z-index: 1000; animation: revealIn 1s forwards;
+  }
+
+  @keyframes revealIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .scroll-container {
+    max-width: 85%; max-height: 80vh; overflow-y: auto;
+    padding: 20px; text-align: center; -webkit-overflow-scrolling: touch;
+  }
+
+  .message-content { font-size: 20px; line-height: 1.9; color: #e2e8f0; white-space: pre-line; }
+
+  .tiny-star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.2; } to { opacity: 0.8; } }
+</style>
+</head>
+<body>
+
+<div id="space-bg"></div>
+<h1>WISHES ORBIT</h1>
+
+<div id="maze-container">
+  <div id="star"></div>
+  <div id="moon-portal"></div>
+</div>
+
+<div id="controls">
+  <div style="grid-column: 2"><button class="btn" onclick="move(0, -40)">↑</button></div>
+  <button class="btn" onclick="move(-40, 0)">←</button>
+  <button class="btn" onclick="move(0, 40)">↓</button>
+  <button class="btn" onclick="move(40, 0)">→</button>
+</div>
+
+<div id="final-screen">
+  <div class="scroll-container">
+    <div class="message-content">
+𝑰 𝒘𝒂𝒏𝒕𝒆𝒅 𝒕𝒐 𝒘𝒆𝒍𝒄𝒐𝒎𝒆 2026 𝒘𝒊𝒕𝒉 𝒕𝒉𝒊𝒔 𝒎𝒆𝒔𝒔𝒂𝒈𝒆, 𝒕𝒐 𝒕𝒉𝒂𝒏𝒌 𝒚𝒐𝒖 𝒇𝒐𝒓 𝒂𝒍𝒍 𝒕𝒉𝒆 𝒃𝒆𝒂𝒖𝒕𝒊𝒇𝒖𝒍 𝒎𝒐𝒎𝒆𝒏𝒕𝒔 𝒘𝒆’𝒗𝒆 𝒔𝒉𝒂𝒓𝒆𝒅.
+
+𝑰 𝒌𝒏𝒐𝒘 2025 𝒘𝒂𝒔 𝒇𝒖𝒍𝒍 𝒐𝒇 𝒄𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆𝒔 𝒂𝒏𝒅 𝒘𝒂𝒔𝒏’𝒕 𝒂𝒍𝒘𝒂𝒚𝒔 𝒌𝒊𝒏𝒅 𝒕𝒐 𝒚𝒐𝒖; 𝒊𝒕 𝒎𝒊𝒈𝒉𝒕 𝒉𝒂𝒗𝒆 𝒕𝒂𝒌𝒆𝒏 𝒂 𝒍𝒐𝒕 𝒐𝒇 𝒚𝒐𝒖𝒓 𝒆𝒏𝒆𝒓𝒈𝒚 𝒂𝒏𝒅 𝒑𝒂𝒕𝒊𝒆𝒏𝒄𝒆. 𝑻𝒉𝒂𝒕’𝒔 𝒘𝒉𝒚 𝑰 𝒘𝒂𝒏𝒕𝒆𝒅 𝒖𝒔 𝒕𝒐 𝒐𝒑𝒆𝒏 𝒕𝒉𝒆 2026 𝒄𝒉𝒂𝒑𝒕𝒆𝒓 𝒘𝒊𝒕𝒉 𝒂 𝒅𝒊𝒇𝒇𝒆𝒓𝒆𝒏𝒕 𝒌𝒊𝒏𝒅 𝒐𝒇 𝒎𝒆𝒎𝒐𝒓𝒚, 𝒔𝒐 𝑰 𝒄𝒓𝒆𝒂𝒕𝒆𝒅 𝒕𝒉𝒊𝒔 𝒔𝒊𝒎𝒑𝒍𝒆 𝒈𝒂𝒎𝒆 𝒕𝒐 𝒃𝒆 𝒕𝒉𝒆 𝒇𝒊𝒓𝒔𝒕 𝒕𝒉𝒊𝒏𝒈 𝒚𝒐𝒖 𝒔𝒕𝒂𝒓𝒕 𝒚𝒐𝒖𝒓 𝒏𝒆𝒘 𝒚𝒆𝒂𝒓 𝒘𝒊𝒕𝒉.
+
+𝑰 𝒘𝒊𝒔𝒉 𝒚𝒐𝒖 𝒂 𝒉𝒂𝒑𝒚 𝒚𝒆𝒂𝒓—𝒐𝒏𝒆 𝒕𝒉𝒂𝒕 𝒎𝒂𝒌𝒆𝒔 𝒖𝒑 𝒇𝒐𝒓 𝒆𝒗𝒆𝒓𝒚𝒕𝒉𝒊𝒏𝒈 𝒚𝒐𝒖’𝒗𝒆 𝒃𝒆𝒆𝒏 𝒕𝒉𝒓𝒐𝒖𝒈𝒉 𝒂𝒏𝒅 𝒃𝒓𝒊𝒏𝒈𝒔 𝒚𝒐𝒖 𝒂𝒍𝒍 𝒕𝒉𝒆 𝒑𝒆𝒂𝒄𝒆 𝒚𝒐𝒖 𝒘𝒊𝒔𝒉 𝒇𝒐𝒓. 𝑨 𝒚𝒆𝒂𝒓 𝒂𝒔 𝒌𝒊𝒏𝒅 𝒂𝒔 𝒚𝒐𝒖𝒓 𝒔𝒐𝒖𝒍, 𝑺𝒂𝒎𝒊𝒂. 🌷🤍
+    </div>
+    <button onclick="location.reload()" style="margin-top: 40px; background: none; border: 1px solid #ffd700; color: #ffd700; padding: 12px 30px; border-radius: 30px; cursor: pointer;">Play Again</button>
+  </div>
+</div>
+
+<script>
+// 1. إنشاء خلفية النجوم الثابتة
+const space = document.getElementById('space-bg');
+for(let i=0; i<60; i++) {
+  const s = document.createElement('div');
+  s.className = 'tiny-star';
+  s.style.left = Math.random()*100+'%'; s.style.top = Math.random()*100+'%';
+  const size = Math.random()*2+'px';
+  s.style.width = size; s.style.height = size;
+  s.style.animationDelay = Math.random()*5+'s';
+  space.appendChild(s);
+}
+
+// 2. إنشاء الشهب المتحركة في الخلفية
+function spawnShootingStar() {
+  const ss = document.createElement('div');
+  ss.className = 'shooting-star';
+  ss.style.left = (Math.random()*100 + 50) + '%'; 
+  ss.style.top = (Math.random()*50 - 20) + '%';
+  space.appendChild(ss);
+  setTimeout(() => ss.remove(), 4000);
+}
+setInterval(spawnShootingStar, 3000);
+
+// 3. المتاهة والعناصر
+const star = document.getElementById('star');
+const moon = document.getElementById('moon-portal');
+const container = document.getElementById('maze-container');
+const finalScreen = document.getElementById('final-screen');
+
+let starPos = { x: 10, y: 10 };
+const portalPos = { x: 275, y: 275 }; // القمر في النهاية
+
+const walls = [
+  {x: 0, y: 50, w: 230, h: 15},
+  {x: 90, y: 150, w: 230, h: 15},
+  {x: 0, y: 250, w: 230, h: 15}
+];
+
+walls.forEach(w => {
+  const wallDiv = document.createElement('div');
+  wallDiv.className = 'wall';
+  wallDiv.style.left = w.x + 'px'; wallDiv.style.top = w.y + 'px';
+  wallDiv.style.width = w.w + 'px'; wallDiv.style.height = w.h + 'px';
+  container.appendChild(wallDiv);
+});
+
+// 4. أثر الشهاب عند حركة النجمة
+function createStarTrail(x, y) {
+  const t = document.createElement('div');
+  t.className = 'star-trail';
+  t.style.left = (x + 8) + 'px'; t.style.top = (y + 8) + 'px';
+  container.appendChild(t);
+  setTimeout(() => t.remove(), 800);
+}
+
+function move(dx, dy) {
+  const nx = starPos.x + dx;
+  const ny = starPos.y + dy;
+  
+  if (nx < 0 || nx > 294 || ny < 0 || ny > 294) return;
+  
+  const hit = walls.some(w => nx < w.x + w.w && nx + 26 > w.x && ny < w.y + w.h && ny + 26 > w.y);
+  
+  if (!hit) {
+    createStarTrail(starPos.x, starPos.y);
+    starPos.x = nx; starPos.y = ny;
+    star.style.left = starPos.x + 'px';
+    star.style.top = starPos.y + 'px';
+  }
+
+  // فحص التطابق التام مع القمر (أقل من 10 بيكسل يعتبر وصول ناجح)
+  const dist = Math.hypot(starPos.x - portalPos.x, starPos.y - portalPos.y);
+  if (dist < 15) {
+    star.style.left = portalPos.x + 'px'; // تطابق تام عند الفوز
+    star.style.top = portalPos.y + 'px';
+    setTimeout(() => { 
+      finalScreen.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }, 400);
+  }
+}
+
+// وضع الأولي
+moon.style.left = portalPos.x + 'px';
+moon.style.top = portalPos.y + 'px';
+star.style.left = starPos.x + 'px';
+star.style.top = starPos.y + 'px';
+</script>
+</body>
+</html>
